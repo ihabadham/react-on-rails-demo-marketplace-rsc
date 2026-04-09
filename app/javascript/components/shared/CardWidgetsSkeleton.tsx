@@ -5,18 +5,11 @@
  */
 export function CardWidgetsSkeleton() {
   return (
-    <div className="animate-pulse space-y-3">
+    <div className="mt-4 animate-pulse space-y-3">
       {/* Status + Wait time row */}
       <div className="flex items-center gap-3">
         <div className="h-6 w-20 rounded-full bg-gray-200" />
         <div className="h-5 w-24 rounded bg-gray-200" />
-      </div>
-
-      {/* Rating row */}
-      <div className="flex items-center gap-2">
-        <div className="h-5 w-8 rounded bg-gray-200" />
-        <div className="h-5 w-5 rounded bg-gray-200" />
-        <div className="h-4 w-24 rounded bg-gray-200" />
       </div>
 
       {/* Specials */}

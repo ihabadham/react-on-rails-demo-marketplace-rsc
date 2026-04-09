@@ -1,14 +1,28 @@
 <%= stream_react_component_with_async_props("BlogPostRSC", props: { post: @post_meta }, prerender: true) do |emit|
+  safe_emit = lambda do |name, fallback = nil, &block|
+    emit.call(name, block ? block.call : fallback)
+  rescue => e
+    Rails.logger.error("[blog/post_rsc] Failed to emit #{name}: #{e.class}: #{e.message}")
+    begin
+      emit.call(name, fallback)
+    rescue => emit_error
+      Rails.logger.error("[blog/post_rsc] Failed to emit fallback for #{name}: #{emit_error.class}: #{emit_error.message}")
+    end
+  end
+
   # Simulate slow content fetch (e.g., CMS API, database query).
   # In RSC, this delay only blocks the content stream — the header and
   # article skeleton have already been sent to the browser by this point.
-  sleep(@content_delay) if @content_delay > 0
-  content = BlogData.find_post(@post_meta[:id])[:content]
-  emit.call("post_content", { content: content })
+  safe_emit.call("post_content") do
+    sleep(@content_delay) if @content_delay > 0
+    content = BlogData.find_post(@post_meta[:id])[:content]
+    { content: content }
+  end
 
-  sleep 1.5  # Simulate slow recommendation engine
-
-  emit.call("related_posts", {
-    posts: BlogData.related_posts(@post_meta[:id])
-  })
+  safe_emit.call("related_posts") do
+    sleep 1.5  # Simulate slow recommendation engine
+    {
+      posts: BlogData.related_posts(@post_meta[:id])
+    }
+  end
 end %>

@@ -1,6 +1,7 @@
 // SearchShell — client component wrappers for all interactive elements in RSC.
 // Product result cards are rendered as server components (zero JS).
 // Each wrapper is a separate client component island that hydrates independently.
+'use client';
 
 import React, { useState, useCallback } from 'react';
 import { SearchInput } from './SearchInput';

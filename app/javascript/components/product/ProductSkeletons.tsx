@@ -26,6 +26,23 @@ export function ProductDetailsSkeleton() {
           ))}
         </div>
       </section>
+      {/* Specs skeleton */}
+      <section className="border-t border-gray-200 pt-8">
+        <div className="h-6 w-28 bg-gray-200 rounded mb-4" />
+        <div className="overflow-hidden rounded-xl border border-gray-200">
+          {[0, 1, 2, 3].map((i) => (
+            <div
+              key={i}
+              className={`grid grid-cols-[minmax(0,12rem)_minmax(0,1fr)] gap-4 px-4 py-3 ${
+                i % 2 === 0 ? 'bg-gray-50' : 'bg-white'
+              }`}
+            >
+              <div className="h-4 w-24 bg-gray-200 rounded" />
+              <div className="h-4 w-full bg-gray-200 rounded" />
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

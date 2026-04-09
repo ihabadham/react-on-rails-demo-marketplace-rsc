@@ -5,6 +5,7 @@ import { Restaurant } from '../../types';
 import { RestaurantCardHeader } from '../restaurant/RestaurantCardHeader';
 import { RestaurantCardFooter } from '../restaurant/RestaurantCardFooter';
 import { CardWidgetsSkeleton } from '../shared/CardWidgetsSkeleton';
+import ErrorBoundary from '../shared/ErrorBoundary';
 import AsyncRestaurantWidgetsRSC from '../restaurant/AsyncRestaurantWidgetsRSC';
 
 interface Props {
@@ -23,12 +24,14 @@ export default async function SearchPageRSC({ restaurants, getReactOnRailsAsyncP
           <div key={restaurant.id} className="bg-white rounded-lg shadow-md p-4">
             <RestaurantCardHeader restaurant={restaurant} />
 
-            <Suspense fallback={<CardWidgetsSkeleton />}>
-              <AsyncRestaurantWidgetsRSC
-                restaurantId={restaurant.id}
-                getReactOnRailsAsyncProp={getReactOnRailsAsyncProp}
-              />
-            </Suspense>
+            <ErrorBoundary sectionName="restaurant widgets">
+              <Suspense fallback={<CardWidgetsSkeleton />}>
+                <AsyncRestaurantWidgetsRSC
+                  restaurantId={restaurant.id}
+                  getReactOnRailsAsyncProp={getReactOnRailsAsyncProp}
+                />
+              </Suspense>
+            </ErrorBoundary>
 
             <RestaurantCardFooter restaurant={restaurant} />
           </div>

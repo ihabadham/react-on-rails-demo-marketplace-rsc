@@ -7,7 +7,7 @@ interface Props {
 
 export function SearchInput({ initialQuery, onSearch }: Props) {
   const [query, setQuery] = useState(initialQuery);
-  const debounceRef = useRef<ReturnType<typeof setTimeout>>();
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     setQuery(initialQuery);

@@ -23,6 +23,8 @@ export interface Product {
   discount_percentage: number | null;
 }
 
+export type ProductHero = Omit<Product, 'description' | 'features' | 'specs'>;
+
 export interface ProductReview {
   id: number;
   rating: number;

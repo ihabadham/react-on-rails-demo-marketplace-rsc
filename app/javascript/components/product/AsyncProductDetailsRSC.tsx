@@ -5,19 +5,25 @@ import React from 'react';
 import { ProductDescription } from './ProductDescription';
 import { ProductFeatures } from './ProductFeatures';
 import { ProductSpecs } from './ProductSpecs';
+import { AsyncSectionError } from '../shared/AsyncSectionError';
 
 interface Props {
   getReactOnRailsAsyncProp: (propName: string) => Promise<any>;
 }
 
 export default async function AsyncProductDetailsRSC({ getReactOnRailsAsyncProp }: Props) {
-  const details = await getReactOnRailsAsyncProp('product_details');
+  try {
+    const details = await getReactOnRailsAsyncProp('product_details');
 
-  return (
-    <>
-      <ProductDescription description={details.description} />
-      <ProductFeatures features={details.features} />
-      <ProductSpecs specs={details.specs} />
-    </>
-  );
+    return (
+      <>
+        <ProductDescription description={details.description} />
+        <ProductFeatures features={details.features} />
+        <ProductSpecs specs={details.specs} />
+      </>
+    );
+  } catch (error) {
+    console.error('Failed to load product details', error);
+    return <AsyncSectionError title="Could not load product details" className="mb-8" />;
+  }
 }

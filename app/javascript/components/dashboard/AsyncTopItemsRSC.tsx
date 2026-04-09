@@ -3,12 +3,18 @@
 // InteractiveTopItems is 'use client' — only the tiny filter logic ships to browser
 import React from 'react';
 import InteractiveTopItems from './InteractiveTopItemsForServer';
+import { AsyncSectionError } from '../shared/AsyncSectionError';
 
 interface Props {
   getReactOnRailsAsyncProp: (propName: string) => Promise<any>;
 }
 
 export default async function AsyncTopItemsRSC({ getReactOnRailsAsyncProp }: Props) {
-  const { items } = await getReactOnRailsAsyncProp('top_items');
-  return <InteractiveTopItems items={items} />;
+  try {
+    const items = await getReactOnRailsAsyncProp('top_items');
+    return <InteractiveTopItems items={items} />;
+  } catch (error) {
+    console.error('Failed to load top menu items', error);
+    return <AsyncSectionError title="Could not load top menu items" />;
+  }
 }

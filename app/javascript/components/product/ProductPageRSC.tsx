@@ -16,7 +16,7 @@
 // Total JS savings: ~400KB+ eliminated from client bundle.
 
 import React, { Suspense } from 'react';
-import { Product } from '../../types/product';
+import { ProductHero } from '../../types/product';
 import { ProductImageGallery } from './ProductImageGalleryForServer';
 import { ProductInfo } from './ProductInfo';
 import { AddToCartSection } from './AddToCartSectionForServer';
@@ -26,9 +26,10 @@ import AsyncReviewsRSC from './AsyncReviewsRSC';
 import AsyncRelatedProductsRSC from './AsyncRelatedProductsRSC';
 import { ProductDetailsSkeleton, ReviewStatsSkeleton, ReviewsSkeleton, RelatedProductsSkeleton } from './ProductSkeletons';
 import { INPOverlay } from '../blog/INPOverlayForServer';
+import ErrorBoundary from '../shared/ErrorBoundary';
 
 interface Props {
-  product: Product;
+  product: ProductHero;
   getReactOnRailsAsyncProp: (propName: string) => Promise<any>;
 }
 
@@ -57,31 +58,39 @@ export default function ProductPageRSC({ product, getReactOnRailsAsyncProp }: Pr
         </div>
 
         {/* Product details — below the fold, streamed to prioritize hero section for LCP */}
-        <Suspense fallback={<ProductDetailsSkeleton />}>
-          <AsyncProductDetailsRSC getReactOnRailsAsyncProp={getReactOnRailsAsyncProp} />
-        </Suspense>
+        <ErrorBoundary sectionName="product details">
+          <Suspense fallback={<ProductDetailsSkeleton />}>
+            <AsyncProductDetailsRSC getReactOnRailsAsyncProp={getReactOnRailsAsyncProp} />
+          </Suspense>
+        </ErrorBoundary>
 
         {/* Reviews section — streams as data resolves */}
         <section className="border-t border-gray-200 pt-8 mt-8">
           <h2 className="text-xl font-bold text-gray-900 mb-6">Customer Reviews</h2>
 
           {/* Review stats stream first (rating distribution aggregation) */}
-          <Suspense fallback={<ReviewStatsSkeleton />}>
-            <AsyncReviewStatsRSC getReactOnRailsAsyncProp={getReactOnRailsAsyncProp} />
-          </Suspense>
+          <ErrorBoundary sectionName="review summary">
+            <Suspense fallback={<ReviewStatsSkeleton />}>
+              <AsyncReviewStatsRSC getReactOnRailsAsyncProp={getReactOnRailsAsyncProp} />
+            </Suspense>
+          </ErrorBoundary>
 
           {/* Reviews stream after stats (complex sort query) */}
           <div className="mt-8">
-            <Suspense fallback={<ReviewsSkeleton />}>
-              <AsyncReviewsRSC getReactOnRailsAsyncProp={getReactOnRailsAsyncProp} />
-            </Suspense>
+            <ErrorBoundary sectionName="customer reviews">
+              <Suspense fallback={<ReviewsSkeleton />}>
+                <AsyncReviewsRSC getReactOnRailsAsyncProp={getReactOnRailsAsyncProp} />
+              </Suspense>
+            </ErrorBoundary>
           </div>
         </section>
 
         {/* Related products — streams last (recommendation query) */}
-        <Suspense fallback={<RelatedProductsSkeleton />}>
-          <AsyncRelatedProductsRSC getReactOnRailsAsyncProp={getReactOnRailsAsyncProp} />
-        </Suspense>
+        <ErrorBoundary sectionName="related products">
+          <Suspense fallback={<RelatedProductsSkeleton />}>
+            <AsyncRelatedProductsRSC getReactOnRailsAsyncProp={getReactOnRailsAsyncProp} />
+          </Suspense>
+        </ErrorBoundary>
 
         <INPOverlay />
       </div>

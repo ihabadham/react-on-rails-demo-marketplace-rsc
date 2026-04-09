@@ -1,17 +1,30 @@
-<%= stream_react_component_with_async_props("SearchPageRSC", props: { restaurants: @restaurants }, prerender: true) do |emit|
-  @restaurants.each do |r|
-    emit.call("restaurant_#{r.id}_widgets", {
-      status: r.current_status,
-      wait_time: r.current_wait_time,
-      specials: r.active_promotions.map { |p|
-        { id: p.id, title: p.title, description: p.description,
-          discount_type: p.discount_type, discount_value: p.discount_value.to_f,
-          code: p.code, ends_at: p.ends_at.iso8601 }
-      },
-      trending: r.trending_items.map { |item|
-        { id: item.id, name: item.name, category: item.category,
-          price: item.price.to_f, description: item.description }
+<%= stream_react_component_with_async_props("SearchPageRSC", props: { restaurants: @restaurants }, prerender: true) do |emit| %>
+  <% safe_emit = lambda do |name, fallback = nil, &block| %>
+    <% emit.call(name, block ? block.call : fallback) %>
+  <% rescue => e %>
+    <% Rails.logger.error("[restaurants/search_rsc] Failed to emit #{name}: #{e.class}: #{e.message}") %>
+    <% begin %>
+      <% emit.call(name, fallback) %>
+    <% rescue => emit_error %>
+      <% Rails.logger.error("[restaurants/search_rsc] Failed to emit fallback for #{name}: #{emit_error.class}: #{emit_error.message}") %>
+    <% end %>
+  <% end %>
+
+  <% @restaurants.each do |restaurant| %>
+    <% safe_emit.call("restaurant_#{restaurant.id}_widgets") do %>
+      {
+        status: restaurant.current_status,
+        wait_time: restaurant.current_wait_time,
+        specials: restaurant.active_promotions.map { |promotion|
+          { id: promotion.id, title: promotion.title, description: promotion.description,
+            discount_type: promotion.discount_type, discount_value: promotion.discount_value.to_f,
+            code: promotion.code, ends_at: promotion.ends_at.iso8601 }
+        },
+        trending: restaurant.trending_items.map { |item|
+          { id: item.id, name: item.name, category: item.category,
+            price: item.price.to_f, description: item.description }
+        }
       }
-    })
-  end
-end %>
+    <% end %>
+  <% end %>
+<% end %>

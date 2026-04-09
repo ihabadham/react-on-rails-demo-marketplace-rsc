@@ -11,6 +11,8 @@ import { InteractiveSection } from './InteractiveSectionForServer';
 import { INPOverlay } from './INPOverlayForServer';
 import { RelatedPostsSkeleton } from './RelatedPostsSkeleton';
 import AsyncRelatedPostsRSC from './AsyncRelatedPostsRSC';
+import { AsyncSectionError } from '../shared/AsyncSectionError';
+import ErrorBoundary from '../shared/ErrorBoundary';
 
 // Sync props only contain small metadata (~1.5KB), not the heavy content (~25KB).
 // This keeps the RSC cache key, init script, and hydration props small.
@@ -34,19 +36,24 @@ function ArticleSkeleton() {
 }
 
 async function ArticleBodyRSC({ getReactOnRailsAsyncProp }: { getReactOnRailsAsyncProp: (name: string) => Promise<any> }) {
-  // Yield to the event loop so React flushes the header HTML first.
-  // Without this, the emit.call data may already be available (it fires immediately
-  // in the Rails background thread), and React would render the article inline
-  // without triggering Suspense — defeating progressive rendering.
-  await new Promise<void>((r) => setTimeout(r, 0));
-  const { content } = await getReactOnRailsAsyncProp('post_content');
-  const html = renderMarkdown(content);
-  return (
-    <article
-      className="prose prose-lg max-w-none"
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
-  );
+  try {
+    // Yield to the event loop so React flushes the header HTML first.
+    // Without this, the emit.call data may already be available (it fires immediately
+    // in the Rails background thread), and React would render the article inline
+    // without triggering Suspense — defeating progressive rendering.
+    await new Promise<void>((r) => setTimeout(r, 0));
+    const { content } = await getReactOnRailsAsyncProp('post_content');
+    const html = renderMarkdown(content);
+    return (
+      <article
+        className="prose prose-lg max-w-none"
+        dangerouslySetInnerHTML={{ __html: html }}
+      />
+    );
+  } catch (error) {
+    console.error('Failed to load blog post content', error);
+    return <AsyncSectionError title="Could not load article content" />;
+  }
 }
 
 export default function BlogPostRSC({ post, getReactOnRailsAsyncProp }: Props) {
@@ -64,15 +71,19 @@ export default function BlogPostRSC({ post, getReactOnRailsAsyncProp }: Props) {
 
       <TableOfContents entries={post.toc_entries} />
 
-      <Suspense fallback={<ArticleSkeleton />}>
-        <ArticleBodyRSC getReactOnRailsAsyncProp={getReactOnRailsAsyncProp} />
-      </Suspense>
+      <ErrorBoundary sectionName="article content">
+        <Suspense fallback={<ArticleSkeleton />}>
+          <ArticleBodyRSC getReactOnRailsAsyncProp={getReactOnRailsAsyncProp} />
+        </Suspense>
+      </ErrorBoundary>
 
       <InteractiveSection />
 
-      <Suspense fallback={<RelatedPostsSkeleton />}>
-        <AsyncRelatedPostsRSC getReactOnRailsAsyncProp={getReactOnRailsAsyncProp} />
-      </Suspense>
+      <ErrorBoundary sectionName="related posts">
+        <Suspense fallback={<RelatedPostsSkeleton />}>
+          <AsyncRelatedPostsRSC getReactOnRailsAsyncProp={getReactOnRailsAsyncProp} />
+        </Suspense>
+      </ErrorBoundary>
 
       <INPOverlay />
     </div>

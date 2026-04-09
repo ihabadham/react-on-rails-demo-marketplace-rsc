@@ -44,8 +44,8 @@ import { SearchShellHeader, CompareBar } from './SearchShellForServer';
 import AsyncSearchResultsRSC from './AsyncSearchResultsRSC';
 import AsyncFacetsRSC from './AsyncFacetsRSC';
 import AsyncSidebarExtrasRSC from './AsyncSidebarExtrasRSC';
-import { ResultsGridSkeleton } from './SearchSkeletons';
-import { FilterSidebarSkeleton } from './SearchSkeletons';
+import { ResultsGridSkeleton, FilterSidebarSkeleton, SidebarExtrasSkeleton } from './SearchSkeletons';
+import ErrorBoundary from '../shared/ErrorBoundary';
 
 interface Props {
   search_params: SearchParams;
@@ -77,22 +77,28 @@ export default function ProductSearchRSC({ search_params, getReactOnRailsAsyncPr
           {/* Sidebar — facets stream from server, then tags and brand highlights */}
           <div className="hidden lg:block w-64 flex-shrink-0">
             <div className="sticky top-[140px] space-y-4">
-              <Suspense fallback={<FilterSidebarSkeleton />}>
-                <AsyncFacetsRSC getReactOnRailsAsyncProp={getReactOnRailsAsyncProp} />
-              </Suspense>
+              <ErrorBoundary sectionName="search filters">
+                <Suspense fallback={<FilterSidebarSkeleton />}>
+                  <AsyncFacetsRSC getReactOnRailsAsyncProp={getReactOnRailsAsyncProp} />
+                </Suspense>
+              </ErrorBoundary>
 
               {/* Popular tags + Brand highlights stream as separate async props */}
-              <Suspense fallback={null}>
-                <AsyncSidebarExtrasRSC getReactOnRailsAsyncProp={getReactOnRailsAsyncProp} />
-              </Suspense>
+              <ErrorBoundary sectionName="sidebar extras">
+                <Suspense fallback={<SidebarExtrasSkeleton />}>
+                  <AsyncSidebarExtrasRSC getReactOnRailsAsyncProp={getReactOnRailsAsyncProp} />
+                </Suspense>
+              </ErrorBoundary>
             </div>
           </div>
 
           {/* Results area — product cards stream as server-rendered HTML */}
           <div className="flex-1 min-w-0">
-            <Suspense fallback={<ResultsGridSkeleton />}>
-              <AsyncSearchResultsRSC getReactOnRailsAsyncProp={getReactOnRailsAsyncProp} />
-            </Suspense>
+            <ErrorBoundary sectionName="search results">
+              <Suspense fallback={<ResultsGridSkeleton />}>
+                <AsyncSearchResultsRSC getReactOnRailsAsyncProp={getReactOnRailsAsyncProp} />
+              </Suspense>
+            </ErrorBoundary>
           </div>
         </div>
       </div>

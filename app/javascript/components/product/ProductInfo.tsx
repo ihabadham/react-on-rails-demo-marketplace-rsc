@@ -1,8 +1,8 @@
 import React from 'react';
-import { Product } from '../../types/product';
+import { ProductHero } from '../../types/product';
 
 interface Props {
-  product: Product;
+  product: ProductHero;
 }
 
 // Compact Unicode star rating — dramatically smaller RSC payload than inline SVGs.

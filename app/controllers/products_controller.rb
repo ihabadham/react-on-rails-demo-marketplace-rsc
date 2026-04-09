@@ -41,7 +41,7 @@ class ProductsController < ApplicationController
   def hero_image_url
     @product_data&.dig(:images, 0, "url") || @product_data&.dig(:images, 0, :url)
   end
-  helper_method :hero_image_url
+  helper_method :hero_image_url, :serialize_review, :serialize_product_card
 
   def find_product
     if params[:id]

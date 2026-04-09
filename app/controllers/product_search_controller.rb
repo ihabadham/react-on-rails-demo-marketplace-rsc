@@ -31,6 +31,41 @@ class ProductSearchController < ApplicationController
   # then results and facets stream as they resolve.
   def search_rsc
     @search_params_data = search_params.to_h
+
+    begin
+      products_scope = Product.filtered_search(search_params)
+      @search_results_data = paginate_and_serialize(products_scope, PER_PAGE, rich: true)
+      @search_results_data[:review_snippets] = load_review_snippets(
+        @search_results_data[:products].map { |product| product[:id] },
+        per_product: 2
+      )
+      @search_results_data[:meta] = search_meta_data(products_scope)
+    rescue => e
+      Rails.logger.error("[product_search#search_rsc] Failed to prepare search results: #{e.class}: #{e.message}")
+      @search_results_data = nil
+    end
+
+    begin
+      @facets_data = Product.facets(base_scope_for_facets)
+    rescue => e
+      Rails.logger.error("[product_search#search_rsc] Failed to prepare facets: #{e.class}: #{e.message}")
+      @facets_data = nil
+    end
+
+    begin
+      @popular_tags_data = load_popular_tags
+    rescue => e
+      Rails.logger.error("[product_search#search_rsc] Failed to prepare popular tags: #{e.class}: #{e.message}")
+      @popular_tags_data = nil
+    end
+
+    begin
+      @brand_highlights_data = load_brand_highlights
+    rescue => e
+      Rails.logger.error("[product_search#search_rsc] Failed to prepare brand highlights: #{e.class}: #{e.message}")
+      @brand_highlights_data = nil
+    end
+
     stream_view_containing_react_components(template: "product_search/search_rsc")
   end
 

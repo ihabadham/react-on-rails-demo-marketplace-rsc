@@ -2,13 +2,19 @@
 
 import React from 'react';
 import { RelatedPosts } from './RelatedPosts';
+import { AsyncSectionError } from '../shared/AsyncSectionError';
 
 interface Props {
   getReactOnRailsAsyncProp: (propName: string) => Promise<any>;
 }
 
 export default async function AsyncRelatedPostsRSC({ getReactOnRailsAsyncProp }: Props) {
-  const data = await getReactOnRailsAsyncProp('related_posts');
+  try {
+    const { posts } = await getReactOnRailsAsyncProp('related_posts');
 
-  return <RelatedPosts posts={data.posts} />;
+    return <RelatedPosts posts={posts} />;
+  } catch (error) {
+    console.error('Failed to load related blog posts', error);
+    return <AsyncSectionError title="Could not load related posts" />;
+  }
 }

@@ -66,15 +66,33 @@ export function FilterSidebarSkeleton() {
   );
 }
 
-export function ReviewSnippetsSkeleton() {
+export function SidebarExtrasSkeleton() {
   return (
-    <div className="animate-pulse space-y-3 mt-3">
-      {Array.from({ length: 3 }).map((_, i) => (
-        <div key={i} className="bg-amber-50 rounded-lg p-2.5 border border-amber-100">
-          <div className="h-3 w-32 bg-amber-200 rounded mb-2" />
-          <div className="h-3 w-full bg-amber-100 rounded" />
+    <div className="animate-pulse space-y-4 rounded-xl border border-gray-200 bg-white p-4">
+      <div>
+        <div className="mb-3 h-4 w-24 rounded bg-gray-200" />
+        <div className="flex flex-wrap gap-2">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div
+              key={i}
+              className="h-7 rounded-full bg-gray-200"
+              style={{ width: `${56 + i * 8}px` }}
+            />
+          ))}
         </div>
-      ))}
+      </div>
+
+      <div>
+        <div className="mb-3 h-4 w-32 rounded bg-gray-200" />
+        <div className="space-y-2">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="flex items-center justify-between gap-3">
+              <div className="h-3 w-28 rounded bg-gray-200" />
+              <div className="h-3 w-10 rounded bg-gray-200" />
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }

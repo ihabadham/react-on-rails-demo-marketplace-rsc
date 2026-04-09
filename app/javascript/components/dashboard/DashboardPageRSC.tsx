@@ -20,7 +20,6 @@
 import React, { Suspense } from 'react';
 import type { DashboardRestaurant } from '../../types/dashboard';
 import DashboardHeader from './DashboardHeader';
-import DashboardFilters from './DashboardFiltersForServer';
 import AsyncKpiStatsRSC from './AsyncKpiStatsRSC';
 import AsyncRevenueChartRSC from './AsyncRevenueChartRSC';
 import AsyncOrderStatusRSC from './AsyncOrderStatusRSC';
@@ -28,6 +27,7 @@ import AsyncHourlyChartRSC from './AsyncHourlyChartRSC';
 import AsyncRecentOrdersRSC from './AsyncRecentOrdersRSC';
 import AsyncTopItemsRSC from './AsyncTopItemsRSC';
 import { StatCardsSkeleton, ChartSkeleton, TableSkeleton, TopItemsSkeleton } from './DashboardSkeletons';
+import ErrorBoundary from '../shared/ErrorBoundary';
 // INPOverlay removed from RSC page — its chunk group pulls in charting-libs
 // import { INPOverlay } from '../blog/INPOverlay';
 
@@ -48,47 +48,58 @@ export default function DashboardPageRSC({ restaurant, getReactOnRailsAsyncProp 
         {/* Header — renders IMMEDIATELY (no data dependencies) */}
         <DashboardHeader restaurant={restaurant} />
 
-        {/* Interactive filters — 'use client' island, hydrates fast (~3KB) */}
-        <DashboardFilters
-          statuses={['completed', 'preparing', 'pending', 'ready']}
-        />
+        <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          Filters are interactive in the Client version. This RSC page focuses on streamed server-rendered analytics instead of client-side filtering.
+        </div>
 
         {/* KPI Stats — streams first (simple aggregation queries) */}
         <div className="mb-6">
-          <Suspense fallback={<StatCardsSkeleton />}>
-            <AsyncKpiStatsRSC getReactOnRailsAsyncProp={getReactOnRailsAsyncProp} />
-          </Suspense>
+          <ErrorBoundary sectionName="KPI stats">
+            <Suspense fallback={<StatCardsSkeleton />}>
+              <AsyncKpiStatsRSC getReactOnRailsAsyncProp={getReactOnRailsAsyncProp} />
+            </Suspense>
+          </ErrorBoundary>
         </div>
 
         {/* Revenue Chart — streams as time-series aggregation completes */}
         <div className="mb-6">
-          <Suspense fallback={<ChartSkeleton title="Loading revenue chart..." />}>
-            <AsyncRevenueChartRSC getReactOnRailsAsyncProp={getReactOnRailsAsyncProp} />
-          </Suspense>
+          <ErrorBoundary sectionName="revenue chart">
+            <Suspense fallback={<ChartSkeleton title="Loading revenue chart..." />}>
+              <AsyncRevenueChartRSC getReactOnRailsAsyncProp={getReactOnRailsAsyncProp} />
+            </Suspense>
+          </ErrorBoundary>
         </div>
 
         {/* Two-column: Order Status + Hourly Distribution */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-          <Suspense fallback={<ChartSkeleton title="Loading status chart..." height="h-60" />}>
-            <AsyncOrderStatusRSC getReactOnRailsAsyncProp={getReactOnRailsAsyncProp} />
-          </Suspense>
-          <Suspense fallback={<ChartSkeleton title="Loading hourly chart..." height="h-60" />}>
-            <AsyncHourlyChartRSC getReactOnRailsAsyncProp={getReactOnRailsAsyncProp} />
-          </Suspense>
+          <ErrorBoundary sectionName="order status chart">
+            <Suspense fallback={<ChartSkeleton title="Loading status chart..." height="h-60" />}>
+              <AsyncOrderStatusRSC getReactOnRailsAsyncProp={getReactOnRailsAsyncProp} />
+            </Suspense>
+          </ErrorBoundary>
+          <ErrorBoundary sectionName="hourly chart">
+            <Suspense fallback={<ChartSkeleton title="Loading hourly chart..." height="h-60" />}>
+              <AsyncHourlyChartRSC getReactOnRailsAsyncProp={getReactOnRailsAsyncProp} />
+            </Suspense>
+          </ErrorBoundary>
         </div>
 
         {/* Recent Orders — interactive sortable table ('use client' island) */}
         <div className="mb-6">
-          <Suspense fallback={<TableSkeleton />}>
-            <AsyncRecentOrdersRSC getReactOnRailsAsyncProp={getReactOnRailsAsyncProp} />
-          </Suspense>
+          <ErrorBoundary sectionName="recent orders">
+            <Suspense fallback={<TableSkeleton />}>
+              <AsyncRecentOrdersRSC getReactOnRailsAsyncProp={getReactOnRailsAsyncProp} />
+            </Suspense>
+          </ErrorBoundary>
         </div>
 
         {/* Top Menu Items — interactive category filter ('use client' island) */}
         <div className="mb-6">
-          <Suspense fallback={<TopItemsSkeleton />}>
-            <AsyncTopItemsRSC getReactOnRailsAsyncProp={getReactOnRailsAsyncProp} />
-          </Suspense>
+          <ErrorBoundary sectionName="top menu items">
+            <Suspense fallback={<TopItemsSkeleton />}>
+              <AsyncTopItemsRSC getReactOnRailsAsyncProp={getReactOnRailsAsyncProp} />
+            </Suspense>
+          </ErrorBoundary>
         </div>
 
       </div>
